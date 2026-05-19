@@ -6,7 +6,31 @@
     <title>Receipt Printer</title>
   </head>
   <body>
-    <div id="app"></div>
+    <h1>Receipt Printer</h1>
+    <input type="file" accept="image/*" />
+    <button id="R" disabled>Rotate</button>
+    <button id="P" disabled>Print</button>
+    <select>
+      <option>red</option>
+      <option>yellow</option>
+      <option>green</option>
+      <option>cyan</option>
+      <option>blue</option>
+      <option>magenta</option>
+    </select>
+    <button id="S" disabled>Save</button>
+    <div id="V">
+      <canvas></canvas>
+    </div>
+    <img />
+    <div id="M">
+      <div id="r"></div>
+      <div id="y"></div>
+      <div id="g"></div>
+      <div id="c"></div>
+      <div id="b"></div>
+      <div id="m"></div>
+    </div>
     <script type="module" src="/main.ts"></script>
   </body>
 </html>

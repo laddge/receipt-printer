@@ -13,5 +13,8 @@
     "vite": "^8.0.12",
     "vite-plugin-minify": "^2.1.0",
     "vite-plugin-singlefile": "^2.3.3"
+  },
+  "dependencies": {
+    "canvas-dither": "^1.0.1"
   }
 }
