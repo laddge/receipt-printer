@@ -14,8 +14,9 @@ static AsyncWebServer server(80);
 
 void setup() {
   Serial.begin(115200);
-  Serial1.setPins(20, 21, 3, -1);
   Serial1.begin(115200);
+  Serial1.setPins(20, 21, 3, -1);
+  Serial1.setHwFlowCtrlMode(UART_HW_FLOWCTRL_CTS, 64);
 
   pinMode(PGPIN, INPUT_PULLUP);
 
