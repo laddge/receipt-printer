@@ -54,12 +54,13 @@ function onImgLoad() {
 function imd2bin(imd: ImageData): Uint8Array {
   const w = imd.width
   const h = imd.height
+  const bw = Math.ceil(w / 8)
   const data = new Uint8Array(Math.floor(w * h / 8) + 14)
-  data.subarray(0, 8).set([0x1D, 0x76, 0x30, 0x00, w & 0xff, w >> 8, h & 0xff, h >> 8])
+  data.subarray(0, 8).set([0x1D, 0x76, 0x30, 0x00, bw & 0xff, bw >> 8, h & 0xff, h >> 8])
   data.subarray(-6).set([0x0A, 0x0A, 0x1D, 0x56, 0x41, 0x00])
   for (let x = 0; x < w; x++) {
     for (let y = 0; y < h; y++) {
-      const i = (x * h + y) * 4
+      const i = (x + y * w) * 4
       if (imd.data[i] < 127) {
         data.subarray(8, -6)[Math.floor((x + y * w) / 8)] |= 0b10000000 >> x % 8
       }
@@ -69,12 +70,12 @@ function imd2bin(imd: ImageData): Uint8Array {
 }
 
 function bin2imd(data: Uint8Array): ImageData {
-  const w = (data[5] << 8) & data[4]
+  const w = ((data[5] << 8) & data[4]) * 8
   const h = (data[7] << 8) & data[6]
   const uint8c = new Uint8ClampedArray(w * h * 4)
   for (let x = 0; x < w; x++) {
     for (let y = 0; y < h; y++) {
-      const i = (x * h + y) * 4
+      const i = (x + y * w) * 4
       const b = data.subarray(8, -6)[Math.floor((x + y * w) / 8)] & (0b10000000 >> x % 8) ? 0 : 255
       uint8c[i] = b
       uint8c[i + 1] = b
