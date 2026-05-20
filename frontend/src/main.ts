@@ -70,13 +70,14 @@ function imd2bin(imd: ImageData): Uint8Array {
 }
 
 function bin2imd(data: Uint8Array): ImageData {
-  const w = ((data[5] << 8) & data[4]) * 8
-  const h = (data[7] << 8) & data[6]
+  const w = ((data[5] << 8) | data[4]) * 8
+  const h = (data[7] << 8) | data[6]
   const uint8c = new Uint8ClampedArray(w * h * 4)
+  const pixelData = data.subarray(8, -6)
   for (let x = 0; x < w; x++) {
     for (let y = 0; y < h; y++) {
       const i = (x + y * w) * 4
-      const b = data.subarray(8, -6)[Math.floor((x + y * w) / 8)] & (0b10000000 >> x % 8) ? 0 : 255
+      const b = pixelData[Math.floor((x + y * w) / 8)] & (0b10000000 >> x % 8) ? 0 : 255
       uint8c[i] = b
       uint8c[i + 1] = b
       uint8c[i + 2] = b
@@ -101,9 +102,10 @@ function fetchMemory() {
     const res = await fetch(`/${el.id}.bin`)
     if (res.ok) {
       const data = await res.bytes()
+      const D = document.createElement('div')
       const d = document.createElement('div')
-      d.style.border = `1px solid ${color[el.id]}`
-      d.innerText = color[el.id]
+      D.style.border = `2px solid ${color[el.id]}`
+      D.innerText = color[el.id]
       const b = document.createElement('button')
       b.innerText = 'Print'
       b.onclick = () => {
@@ -113,14 +115,15 @@ function fetchMemory() {
         })
       }
       const c = document.createElement('canvas')
-      c.width = (data[5] << 8) & data[4]
-      c.height = (data[7] << 8) & data[6]
+      c.width = ((data[5] << 8) | data[4]) * 8
+      c.height = (data[7] << 8) | data[6]
       const ctx = c.getContext('2d')
       if (!ctx) return
       ctx.putImageData(bin2imd(data), 0, 0)
-      d.appendChild(b)
+      D.appendChild(b)
       d.appendChild(c)
-      el.appendChild(d)
+      D.appendChild(d)
+      el.appendChild(D)
     }
   })
 }

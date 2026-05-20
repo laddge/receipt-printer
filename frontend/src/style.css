@@ -21,4 +21,20 @@ canvas { display: block; }
 #M {
   display: flex;
   flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+#M>div>div {
+  padding: .5rem;
+}
+
+#M>div>div>div {
+  border: 1px solid #000;
+  width: 384px;
+  max-height: 768px;
+  overflow: auto;
+  padding: 0 40px;
+  margin-top: 1rem;
+  background: #ddd;
 }
