@@ -14,9 +14,9 @@ static AsyncWebServer server(80);
 
 void setup() {
   Serial.begin(115200);
-  Serial1.begin(115200);
-  Serial1.setPins(20, 21, 3, -1);
-  Serial1.setHwFlowCtrlMode(UART_HW_FLOWCTRL_CTS, 64);
+  Serial0.begin(115200);
+  Serial0.setHwFlowCtrlMode(UART_HW_FLOWCTRL_CTS, 64);
+  Serial0.setPins(20, 21, 3, -1);
 
   pinMode(PGPIN, INPUT_PULLUP);
 
@@ -30,7 +30,27 @@ void setup() {
   server.on("/print", HTTP_POST, [](AsyncWebServerRequest *request){
     request->send(200, "text/plain", "ok");
   }, NULL, [](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total){
-    Serial1.write(data, len);
+    Serial0.write(data, len);
+  });
+
+  server.on("/save", HTTP_POST, [](AsyncWebServerRequest *request){
+    request->send(200, "text/plain", "ok");
+  }, NULL, [](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total){
+    if (!request->hasParam("n")) return;
+
+    String filename = "/" + request->getParam("n")->value() + ".bin";
+    File file;
+
+    if (index == 0) {
+      file = LittleFS.open(filename, "w");
+    } else {
+      file = LittleFS.open(filename, "a");
+    }
+
+    if (file) {
+      file.write(data, len);
+      file.close();
+    }
   });
 
   server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
